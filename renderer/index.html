@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <div class="title-text">番茄钟</div>
+    <div class="title-controls">
+      <button class="title-btn" id="btn-minimize" title="隐藏到托盘">─</button>
+      <button class="title-btn" id="btn-close" title="隐藏">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Timer Section -->
+    <div class="timer-section">
+      <div class="timer-circle">
+        <svg viewBox="0 0 200 200" class="timer-svg">
+          <!-- Background circle -->
+          <circle cx="100" cy="100" r="85" fill="none" stroke="#313244" stroke-width="8" />
+          <!-- Progress circle -->
+          <circle cx="100" cy="100" r="85" fill="none" stroke="#f38ba8" stroke-width="8"
+                  stroke-linecap="round" stroke-dasharray="534.07"
+                  stroke-dashoffset="0" transform="rotate(-90 100 100)"
+                  id="progress-ring" />
+        </svg>
+        <div class="timer-text" id="timer-display">25:00</div>
+        <div class="timer-status" id="status-text">点击开始</div>
+      </div>
+      <div class="session-info" id="session-info">今日已完成 0 个番茄</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-primary" id="btn-main">开始</button>
+      <button class="btn btn-secondary" id="btn-reset">重置</button>
+    </div>
+
+    <!-- Todo Section -->
+    <div class="todo-section">
+      <div class="todo-header">
+        <span class="todo-title">待办事项</span>
+        <span class="todo-count" id="todo-count">0/0</span>
+      </div>
+      <div class="todo-input-row">
+        <input type="text" class="todo-input" id="task-input" placeholder="输入任务后按回车添加..." />
+        <button class="btn btn-add" id="btn-add-task">添加</button>
+      </div>
+      <div class="todo-list" id="todo-list">
+        <div class="todo-empty">还没有待办事项<br>输入任务后点击添加</div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+      <button class="btn btn-small" id="btn-settings">设置</button>
+      <button class="btn btn-small" id="btn-stats">统计</button>
+      <button class="btn btn-small btn-aot" id="btn-aot">置顶</button>
+      <div class="bottom-spacer"></div>
+      <button class="btn btn-small" id="btn-hide">隐藏</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-title">设置</div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <label>工作时长 (分钟)</label>
+          <input type="number" class="setting-input" id="set-work" value="25" min="1" max="120" />
+        </div>
+        <div class="setting-row">
+          <label>短休息时长 (分钟)</label>
+          <input type="number" class="setting-input" id="set-short-break" value="5" min="1" max="120" />
+        </div>
+        <div class="setting-row">
+          <label>长休息时长 (分钟)</label>
+          <input type="number" class="setting-input" id="set-long-break" value="15" min="1" max="120" />
+        </div>
+        <div class="setting-row">
+          <label>长休息间隔 (番茄数)</label>
+          <input type="number" class="setting-input" id="set-interval" value="4" min="1" max="20" />
+        </div>
+        <div class="setting-divider"></div>
+        <div class="setting-row toggle-row">
+          <label>自动开始休息</label>
+          <label class="toggle">
+            <input type="checkbox" id="set-auto-break" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row toggle-row">
+          <label>自动开始工作</label>
+          <label class="toggle">
+            <input type="checkbox" id="set-auto-work" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row toggle-row">
+          <label>启用提示音</label>
+          <label class="toggle">
+            <input type="checkbox" id="set-sound" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btn-save-settings">保存</button>
+        <button class="btn btn-secondary" id="btn-cancel-settings">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-overlay" id="stats-modal">
+    <div class="modal">
+      <div class="modal-title">统计</div>
+      <div class="modal-body">
+        <div class="stat-row">
+          <span class="stat-label">今日完成</span>
+          <span class="stat-value" id="stat-today">0 个番茄</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">累计完成</span>
+          <span class="stat-value" id="stat-total">0 个番茄</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">当前状态</span>
+          <span class="stat-value" id="stat-status">闲置</span>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-danger" id="btn-reset-stats">重置统计</button>
+        <button class="btn btn-secondary" id="btn-close-stats">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completion Notification (hidden overlay) -->
+  <div class="notification-overlay" id="notif-overlay">
+    <div class="notification-box">
+      <div class="notif-title" id="notif-title">番茄完成！</div>
+      <div class="notif-body" id="notif-body">已完成 0 个番茄</div>
+      <button class="btn btn-primary" id="btn-notif-ok">确定</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
